@@ -52,8 +52,9 @@ function verifyPacked(bytes, header, start) {
   return {packed, unpacked};
 }
 function build(source, manifest) {
-  if (manifest.format !== 1 || manifest.appVersion !== '7.0.6') throw Error('Unsupported patch manifest');
-  if (hash(source) !== manifest.sourceSha256) throw Error('Unsupported input archive. This patch requires the original tested vivo Office Suite 7.0.6 archive. See docs/INSTALLATION.md.');
+  const supportedVersions = new Set(['7.2.1', '7.0.6']);
+  if (manifest.format !== 1 || !supportedVersions.has(manifest.appVersion)) throw Error('Unsupported patch manifest');
+  if (hash(source) !== manifest.sourceSha256) throw Error('Unsupported input archive. This patch requires an exact tested original vivo Office Suite archive (7.2.1 or 7.0.6). See docs/INSTALLATION.md.');
   const {header, dataStart} = readArchive(source), data = source.subarray(dataStart), appended = [];
   let next = data.length;
   for (const recipe of manifest.files) {
@@ -82,13 +83,25 @@ function build(source, manifest) {
 if (require.main === module) {
   try {
     const args = process.argv.slice(2);
-    if (args.length !== 2) throw Error('Usage: node src/patch.cjs ORIGINAL.asar OUTPUT.asar');
-    const [input, output] = args.map(p => path.resolve(p));
+    if (args.length < 2 || args.length > 3) throw Error('Usage: node src/patch.cjs ORIGINAL.asar OUTPUT.asar [MANIFEST.json]');
+    const [input, output] = args.slice(0, 2).map(p => path.resolve(p));
     if (input === output || fs.existsSync(output)) throw Error('Choose a new output file; existing files are never overwritten');
-    const manifest = require('../patches/7.0.6.json');
-    const result = build(fs.readFileSync(input), manifest);
+    const source = fs.readFileSync(input);
+    const sourceHash = hash(source);
+    let manifest;
+    if (args[2]) {
+      manifest = JSON.parse(fs.readFileSync(path.resolve(args[2]), 'utf8'));
+    } else {
+      const candidates = ['../patches/7.2.1.json', '../patches/7.0.6.json']
+        .map(p => path.resolve(__dirname, p))
+        .filter(p => fs.existsSync(p))
+        .map(p => JSON.parse(fs.readFileSync(p, 'utf8')));
+      manifest = candidates.find(m => m.sourceSha256 === sourceHash);
+      if (!manifest) throw Error('Unsupported input archive (SHA-256 ' + sourceHash + '). Supported tested originals: vivo Office Suite 7.2.1 and 7.0.6. See docs/INSTALLATION.md.');
+    }
+    const result = build(source, manifest);
     fs.writeFileSync(output, result.output, {flag:'wx'});
-    console.log(JSON.stringify({output, sha256:manifest.targetSha256, bytes:result.output.length, verified:result.verified}, null, 2));
+    console.log(JSON.stringify({output, appVersion:manifest.appVersion, patchVersion:manifest.patchVersion, sha256:manifest.targetSha256, bytes:result.output.length, verified:result.verified}, null, 2));
   } catch (error) { console.error(error.message); process.exitCode = 1; }
 }
 module.exports = {hash, readArchive, applyRecipe, verifyPacked, build};

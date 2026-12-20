@@ -1,18 +1,20 @@
 # Easy installation — ready-made app.asar
 
-**Tested on vivo Office Suite 7.0.6 for Windows.** No installer, Node.js, Git or commands are required. This patch translates the Chinese interface into English. First download and install the original **Windows application from [pc.vivo.com](https://pc.vivo.com/)**. The official app must be installed and working; the patch is a replacement resource file, not a standalone app. If the site offers a version newer than 7.0.6, this patch has not been validated for that version.
+**Release `v2.0.0` is tested on vivo Office Suite 7.2.1 for Windows.** (If you are still on **7.0.6**, download [release `v1.0.1`](https://github.com/MElmohandes/vivo-office-suite-english/releases/tag/v1.0.1) instead.) No installer, Node.js, Git or commands are required. This patch translates the Chinese interface into English. First download and install the original **Windows application from [pc.vivo.com](https://pc.vivo.com/)**. The official app must be installed and working; the patch is a replacement resource file, not a standalone app.
+
+> **Why in-app updates may show no update:** vivo's Windows auto-updater feed (`latest.yml`) still serves **`7.0.6`** even when running stock **`7.2.1`**. Download newer installers directly from [pc.vivo.com](https://pc.vivo.com/), and **never** reuse a `7.0.6` `app.asar` on a `7.2.1` installation (it reverts the displayed version to `7.0.6`).
 
 ## 1. Check the version
 
-Open vivo Office Suite and check its About/version screen. This release was tested on **7.0.6**, with a vivo X300 Pro over Wi-Fi. Other versions and vendor builds have not been validated. If your version differs, do not replace its files with this archive.
+Open vivo Office Suite and check its About/version screen. **Release `v2.0.0`** matches **7.2.1**. Other versions and vendor builds have not been validated. If your version differs, do not replace its files with this archive.
 
 ## 2. Download
 
-**[Download app.asar.zip](https://github.com/MElmohandes/vivo-office-suite-english/releases/download/v1.0.1/app.asar.zip)** from [release v1.0.0](https://github.com/MElmohandes/vivo-office-suite-english/releases/tag/v1.0.1).
+**[Download app.asar.zip](https://github.com/MElmohandes/vivo-office-suite-english/releases/download/v2.0.0/app.asar.zip)** from [release v2.0.0](https://github.com/MElmohandes/vivo-office-suite-english/releases/tag/v2.0.0).
 
-Under **Assets**, choose **app.asar.zip** (about 122 MB). Right-click the downloaded ZIP, choose **Extract All**, then open the extracted folder to find `app.asar`. The automatically generated **Source code (zip)** and **Source code (tar.gz)** files are developer downloads, not the ready-made app file.
+Under **Assets**, choose **app.asar.zip** (about **142 MB**). Right-click the downloaded ZIP, choose **Extract All**, then open the extracted folder to find `app.asar`. The automatically generated **Source code (zip)** and **Source code (tar.gz)** files are developer downloads, not the ready-made app file.
 
-Extract the ZIP using File Explorer; do not try to open the `app.asar` inside. Copy the extracted `app.asar`, rather than the ZIP, into the application folder. If a filename was changed, make sure the replacement is exactly `app.asar`.
+Extract the ZIP using File Explorer; do not try to open the `app.asar` inside. Copy the extracted `app.asar`, rather than the ZIP, into the application folder. Make sure the replacement filename is exactly `app.asar`.
 
 ## 3. Fully close the app
 
@@ -51,9 +53,7 @@ resources\
 
 ## 7. Start the app
 
-Open vivo Office Suite normally. Check English navigation/settings and your phone connection. Open the cloud services you use; reopen a service if it kept an old page open.
-
-Contacts may retain the existing **Loading…** state. Translation does not fix that hosted data-loading issue. See [validation and known limits](VALIDATION.md).
+Open vivo Office Suite normally. Confirm English navigation/settings, version **7.2.1**, and your phone connection. Open the cloud services you use; reopen a service if it kept an old page open.
 
 ## Restore your previous version
 
@@ -62,31 +62,38 @@ Contacts may retain the existing **Loading…** state. Translation does not fix 
 3. Rename your actual backup, such as `app.asar.backup`, back to **app.asar**.
 4. Start the app again.
 
-This restores the file you backed up. No account/profile deletion is needed. Keep `app.asar.unpacked` in place.
+No account/profile deletion is needed. Keep `app.asar.unpacked` in place.
 
 ## Optional download verification
 
-The extracted **app.asar** is **394,512,990 bytes**. Its SHA-256 (not the ZIP hash) is:
+The extracted **`app.asar` (`v2.0.0` for `7.2.1`)** is **523,303,072 bytes**. Its SHA-256 (not the ZIP hash) is:
 
 ```text
-485091ea92b4c3ce3afa1eb7b5eda4678272f14793f6b204c83de96d7c24fb2b
+d7c4423a8e994839cdc93b9bd3dc093d6c9749713c1a9ed65ec4cbbb7c863327
 ```
 
-The release's `SHA256SUMS.txt` contains the same value for the extracted file. The checksum file also lists the ZIP hash. Compare the extracted archive against the app.asar line, and the ZIP against the app.asar.zip line. You can compare it with a checksum utility. Advanced users can optionally run this PowerShell command, substituting the actual download path:
+The release ZIP (`app.asar.zip`, **148,493,355 bytes**) has SHA-256:
+
+```text
+315f168e9104be0431b3ddd2d72e630e3a6e3fe0a85e720a7acb9dc5d441699d
+```
+
+The release's `SHA256SUMS.txt` lists both checksums. Optionally check in PowerShell:
 
 ```powershell
 Get-FileHash -LiteralPath "$env:USERPROFILE\Downloads\app.asar" -Algorithm SHA256
 ```
 
-The original tested archive was 365,088,330 bytes with SHA-256 `35ffb46ab7979ddc5250c66393dd6fb35210739dab4fd125a94462f72a7f96e0`. A version label alone cannot detect vendor repackaging. The optional [source builder](BUILD-FROM-SOURCE.md) enforces the original hash; manual replacement cannot do that automatic compatibility check.
+The original tested `7.2.1` archive was **420,749,082 bytes** with SHA-256 `d0f66da5c541eb9974e5787713a27cc9cd3c8d4d605666f8fafeb196b61ce9a9`. The optional [source builder](BUILD-FROM-SOURCE.md) enforces the exact original hash automatically.
 
 ## Common problems
 
 | Problem | Action |
 | --- | --- |
 | Access denied/file in use | Exit the app/tray; approve administrator access when copying. |
+| App still shows 7.0.6 after updating | You copied a `7.0.6` `app.asar` onto a `7.2.1` install. Replace it with `v2.0.0` (`app.asar` for `7.2.1`). |
+| In-app Check for Updates finds nothing | vivo's Windows `latest.yml` feed still serves `7.0.6` even on stock `7.2.1`; download updates manually from [pc.vivo.com](https://pc.vivo.com/). |
 | App does not start | Restore the backup; check version, download hash and resources folder. |
-| Filename is app (1).asar or app.asar.asar | Show filename extensions and rename to exactly app.asar. |
-| Some Chinese remains | Reopen the service, verify the installed file hash and report a sanitized screenshot. Hidden states or hosted changes may need another patch. |
-| An app update removes English | Updates can replace app.asar. Do not reuse this file on a different app version. |
+| Filename is app (1).asar or app.asar.asar | Show filename extensions and rename to exactly `app.asar`. |
+| Some Chinese remains | Reopen the service, verify the installed file hash and report a sanitized screenshot. |
 | Prefer to build/verify it yourself | Use [Build from source](BUILD-FROM-SOURCE.md) to reproduce the exact archive. |

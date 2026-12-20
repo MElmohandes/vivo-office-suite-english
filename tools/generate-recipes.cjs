@@ -42,18 +42,22 @@ function delta(before, after) {
   return ops;
 }
 if (require.main === module) {
-const [source, target, destination] = process.argv.slice(2);
-if (!source || !target || !destination) throw Error('Usage: node tools/generate-recipes.cjs ORIGINAL.asar TESTED.asar OUTPUT.json');
+const [source, target, destination, explicitAppVersion] = process.argv.slice(2);
+if (!source || !target || !destination) throw Error('Usage: node tools/generate-recipes.cjs ORIGINAL.asar TESTED.asar OUTPUT.json [APP_VERSION]');
 const original = archive(source), final = archive(target), files = [];
+let detectedVersion = explicitAppVersion || '7.0.6';
+if (!explicitAppVersion && final.files.has('package.json')) {
+  try { detectedVersion = JSON.parse(final.files.get('package.json').toString('utf8')).version || detectedVersion; } catch {}
+}
 for (const [name, bytes] of final.files) {
   const before = original.files.get(name);
   if (before && before.equals(bytes)) continue;
   files.push({path:name, beforeSha256:before ? hash(before) : null, afterSha256:hash(bytes), size:bytes.length, ops:delta(before || Buffer.alloc(0), bytes)});
 }
-const result = {format:1, appVersion:'7.0.6', patchVersion:require('../package.json').version, sourceSha256:hash(original.bytes), targetSha256:hash(final.bytes), targetSize:final.bytes.length, files};
+const result = {format:1, appVersion:detectedVersion, patchVersion:require('../package.json').version, sourceSha256:hash(original.bytes), targetSha256:hash(final.bytes), targetSize:final.bytes.length, files};
 fs.mkdirSync(path.dirname(destination), {recursive:true});
 fs.writeFileSync(destination, JSON.stringify(result, null, 2) + '\n');
-console.log(JSON.stringify({changedFiles:files.length, recipeBytes:fs.statSync(destination).size, sourceSha256:result.sourceSha256, targetSha256:result.targetSha256}));
+console.log(JSON.stringify({appVersion:result.appVersion, patchVersion:result.patchVersion, changedFiles:files.length, recipeBytes:fs.statSync(destination).size, sourceSha256:result.sourceSha256, targetSha256:result.targetSha256}));
 
 }
 module.exports = {archive, delta, hash};

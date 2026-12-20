@@ -34,6 +34,8 @@ test('archive parser and builder reject incompatible or corrupt input before out
   assert.throws(() => readArchive(Buffer.alloc(0)),/Invalid ASAR/);
   const bytes = fixture();
   assert.throws(() => build(bytes,{format:1,appVersion:'7.0.6',sourceSha256:'wrong'}),/Unsupported input/);
+  assert.throws(() => build(bytes,{format:1,appVersion:'7.2.1',sourceSha256:'wrong'}),/Unsupported input/);
+  assert.throws(() => build(bytes,{format:1,appVersion:'9.9.9',sourceSha256:hash(bytes)}),/Unsupported patch/);
   assert.throws(() => build(bytes,{format:2,appVersion:'7.0.6'}),/Unsupported patch/);
 });
 test('maintainer recipe generation round-trips a synthetic archive and rejects tampered target', () => {
